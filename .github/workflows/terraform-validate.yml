@@ -1,0 +1,32 @@
+name: Terraform Validation
+
+on:
+  pull_request:
+    paths:
+      - '**.tf'
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.6.0
+      
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+      
+      - name: Terraform Init
+        run: |
+          cd modules/eks-cluster
+          terraform init -backend=false
+      
+      - name: Terraform Validate
+        run: |
+          cd modules/eks-cluster
+          terraform validate
